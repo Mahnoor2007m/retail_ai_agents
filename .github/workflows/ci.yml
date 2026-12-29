@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python run_analysis.py
+      - name: Check results
+        run: |
+          python -c "
+          from src import analysis
+          from src.agents import RetailAgents
+          orders, reviews, report = analysis.load()
+          assert report['duplicates_removed'] == 15
+          assert len(reviews) == 1200
+          assert 'Unclassified' not in set(reviews.category)
+          print('All checks passed')
+          "
